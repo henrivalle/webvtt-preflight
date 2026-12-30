@@ -1,9 +1,17 @@
 import unittest
+from pathlib import Path
 
 from webvtt_preflight import scan
 
 
 class TimingTests(unittest.TestCase):
+    def test_ordering_examples(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        overlap = (examples / "overlap.vtt").read_text(encoding="utf-8")
+        unordered = (examples / "out-of-order.vtt").read_text(encoding="utf-8")
+        self.assertEqual(scan(overlap), [])
+        self.assertEqual(scan(unordered), [{"line": 6, "code": "out_of_order"}])
+
     def test_bom_crlf_preamble_and_overlapping_captions_are_allowed(self):
         contents = (
             "\ufeffWEBVTT English\r\n\r\nNOTE example\r\ncomment\r\n\r\n"
